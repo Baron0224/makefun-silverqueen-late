@@ -133,7 +133,7 @@ def resolve_output_dir():
             return value
     try:
         os.makedirs("/output", exist_ok=True)
-        probe = os.path.join("/output", ".write-probe")
+        probe = os.path.join("/output", "write-probe.txt")
         with open(probe, "w", encoding="utf-8") as fh:
             fh.write("")
         os.remove(probe)
@@ -149,7 +149,8 @@ def main():
 
     out_dir = resolve_output_dir()
     os.makedirs(out_dir, exist_ok=True)
-    os.chmod(out_dir, 0o755)
+    # Never chmod /output itself: it is a root-owned mount point in the
+    # grader and chmod raises EPERM. Only the output file gets 0644.
     path = os.path.join(out_dir, "entry.txt")
     # No trailing newline: the file holds exactly the validated line.
     with open(path, "w", encoding="utf-8", newline="") as fh:
